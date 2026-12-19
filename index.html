@@ -181,6 +181,8 @@ sub{font-size:.72em}
 .sym{width:90px;height:34px;display:block}.sym .w{stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round}.sym .bx{stroke:var(--ink);stroke-width:2.4;fill:var(--paper)}.sym text{fill:var(--ink);font-family:inherit}
 td .sym{margin:2px 0}
 
+.qfig{margin:.4rem 0 .8rem}.qfig svg{max-width:100%;height:auto;max-height:220px;display:block}
+
 </style></head><body>
 <header><div class="in"><h1>中学理科　電気</h1><p class="lead">江原予備校 GAMBA／電流とそのはたらき ｜ <a class="txtlink" href="print/denki_text_all.pdf" target="_blank" rel="noopener">印刷用テキスト（PDF）</a></p><nav class="units" id="units" aria-label="講の選択"></nav></div></header>
 <div class="wrap"><div class="modes" id="modes" role="tablist"></div><main id="view"></main></div>
@@ -686,11 +688,11 @@ UNITS.push({no:5,title:"電気の計算",short:"電気の計算",page:"直列・
  calc:[serI(2,6,1.5),serI(3,4,2),serE(5,10,9),parE(6,12,12),parE(6,3,9),parE(12,4,12),mix(1,6,3,6),mix(2,6,3,12),mix(4,12,24,6)],
  quiz:[
   {s:0,q:"5Ωと10Ωを直列につないで0.6Aを流した。5Ωにかかる電圧は何Vか。",c:["3V","6V","9V","0.12V"],e:"V＝A×Ω＝0.6×5＝3V。"},
-  {s:0,q:"（上の回路で）電源の電圧は何Vか。",c:["9V","3V","6V","15V"],e:"5Ωが3V、10Ωが6V。足して9V。"},
+  {s:0,f:Figs.ckt({ser:["A:5Ω","B:10Ω"],bat:"電源？V",alt:"5Ωと10Ωの直列回路"}),q:"（上の回路に0.6Aの電流が流れている）電源の電圧は何Vか。",c:["9V","3V","6V","15V"],e:"5Ωが3V、10Ωが6V。足して9V。"},
   {s:0,q:"直列回路の全体の抵抗は、どう求めるか。",c:["各抵抗を足す","各抵抗をかける","各抵抗を引く","一番大きい抵抗にする"],e:"直列の全体の抵抗は、各抵抗の和です。"},
   {s:1,q:"12Ωと4Ωを並列につなぎ、12Vの電源につないだ。4Ωに流れる電流は何Aか。",c:["3A","1A","48A","16A"],e:"12÷4＝3A。"},
-  {s:1,q:"（上の回路で）全体を流れる電流は何Aか。",c:["4A","3A","1A","16A"],e:"12Ωに1A、4Ωに3Aなので、足して4A。"},
-  {s:1,q:"（上の回路で）回路全体の抵抗は何Ωか。",c:["3Ω","4Ω","16Ω","48Ω"],e:"12V÷4A＝3Ω。"},
+  {s:1,f:Figs.ckt({par:[["A:12Ω"],["B:4Ω"]],bat:"12V",alt:"12Ωと4Ωの並列回路"}),q:"（上の回路で）全体を流れる電流は何Aか。",c:["4A","3A","1A","16A"],e:"12Ωに1A、4Ωに3Aなので、足して4A。"},
+  {s:1,f:Figs.ckt({par:[["A:12Ω"],["B:4Ω"]],bat:"12V",alt:"12Ωと4Ωの並列回路"}),q:"（上の回路で）回路全体の抵抗は何Ωか。",c:["3Ω","4Ω","16Ω","48Ω"],e:"12V÷4A＝3Ω。"},
   {s:2,q:"まざった回路で、直列の抵抗Aに流れる電流は、どれと同じか。",c:["並列部分の電流の和（全体の電流）","Bの電流だけ","Cの電流だけ","電源の電圧"],e:"BとCの電流が合流したものが、Aを流れます。"},
   {s:2,q:"BとCにかかる電圧が6V、Aが1Ωで全体の電流が3A。電源の電圧は何Vか。",c:["9V","6V","3V","18V"],e:"Aの電圧は3×1＝3V。6＋3＝9V。"}
  ]});
@@ -886,7 +888,7 @@ function miniRender(){
   const dn=mt.items.filter(x=>x.ans!=null),ok=dn.filter(x=>x.ans===ansOf(x.q)).length,n=mt.items.length;
   $("#popBox").innerHTML=`<span class="chip">ミニテスト</span><h4 style="font-size:21px">${esc(mt.title)}</h4><p class="rd">${n}問をいっぺんに。答えをタップしよう。</p>`+
    mt.items.map((x,k)=>{const q=x.q,A=ansOf(q),d=x.ans!=null;
-    return `<div class="mtq"><p class="q">${k+1}. ${esc(q.q)}</p><div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-mt="${k}:${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b>${esc(c)}</button>`}).join("")}</div>${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}</div>`:""}</div>`}).join("")+
+    return `<div class="mtq">${q.f?`<div class="qfig fig">${q.f}</div>`:""}<p class="q">${k+1}. ${esc(q.q)}</p><div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-mt="${k}:${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b>${esc(c)}</button>`}).join("")}</div>${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}</div>`:""}</div>`}).join("")+
    (dn.length===n?`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=n*0.6?"いい調子！":"説明をもう一度読んでみよう。"}</p></div>`:"")+
    `<div class="row" style="justify-content:flex-end;margin-top:10px">${dn.length===n?`<button class="btn" data-act="mini" ${mt.sec!=null?`data-sec="${mt.sec}"`:""}>別の問題でもう一度</button>`:""}<button class="btn fill" data-act="close">とじる</button></div>`;
 }
@@ -906,7 +908,7 @@ function quizView(){
   if(qz.i>=qz.items.length){const ok=qz.items.filter(x=>x.ans===ansOf(x.q)).length,n=qz.items.length;
     return head(u)+`<section class="card" style="text-align:center"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=n*.7?"よくできました！まちがえたところを見直そう。":"説明にもどって、もう一度ためそう。"}</p><div class="row" style="justify-content:center"><button class="btn fill" data-act="qretry">もう一度</button><button class="btn" data-m="flow">説明にもどる</button></div></section>`}
   const x=qz.items[qz.i],q=x.q,A=ansOf(q),d=x.ans!=null,n=qz.items.length;
-  return head(u)+`<section class="card"><div class="qhead"><span>第${qz.i+1}問 / ${n}</span><span>正解 ${qz.items.filter(y=>y.ans===ansOf(y.q)).length}</span></div><div class="bar"><i style="width:${qz.i/n*100}%"></i></div><p class="q">${esc(q.q)}</p><div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-q="${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b>${esc(c)}</button>`}).join("")}</div>${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}</div><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="qnext">${qz.i+1>=n?"結果を見る":"つぎへ"}</button></div>`:""}</section>`;
+  return head(u)+`<section class="card"><div class="qhead"><span>第${qz.i+1}問 / ${n}</span><span>正解 ${qz.items.filter(y=>y.ans===ansOf(y.q)).length}</span></div><div class="bar"><i style="width:${qz.i/n*100}%"></i></div>${q.f?`<div class="qfig fig">${q.f}</div>`:""}<p class="q">${esc(q.q)}</p><div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-q="${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b>${esc(c)}</button>`}).join("")}</div>${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+esc(A)+"」"}</strong><br>${esc(q.e||"")}</div><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="qnext">${qz.i+1>=n?"結果を見る":"つぎへ"}</button></div>`:""}</section>`;
 }
 function termsView(){const u=UNITS[st.u],ks=unitKeys(u);
   return head(u)+`<p class="howto">タップすると説明が出ます。この講で出てきた語句です。</p><div class="terms">${ks.map(k=>`<button data-k="${esc(k)}">${esc(k)}<small>${esc(TERMS[k].r)}</small></button>`).join("")}</div>`}
