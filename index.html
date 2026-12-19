@@ -404,6 +404,7 @@ function sayText(x){
      .replace(/\(\((.+?)\)\)/g,(m,a)=>a.split("=")[0])
      .replace(/\{([^:{}]+):([^{}]+)\}/g,"$2").replace(/\*\*/g,"");
   x=x.replace(/<span class="fr"><i>(.*?)<\/i><i>(.*?)<\/i><\/span>/g,(m,n,d)=>d+"ぶんの"+n);
+  x=x.replace(/[＋+]極/g,"プラスきょく").replace(/[−－-]極/g,"マイナスきょく").replace(/[＋+]端子/g,"プラスたんし").replace(/[−－-]端子/g,"マイナスたんし");
   x=x.replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<[^>]+>/g,"");
   x=x.replace(/1\/1000/g,"1000分の1").replace(/R₁/g,"アールいち").replace(/R₂/g,"アールに").replace(/R₃/g,"アールさん").replace(/I₁/g,"アイいち").replace(/I₂/g,"アイに").replace(/I₃/g,"アイさん").replace(/I₄/g,"アイよん");
   x=x.replace(/(\d)\s*kWh/g,"$1キロワットアワー").replace(/(\d)\s*Wh/g,"$1ワットアワー").replace(/(\d)\s*mA/g,"$1ミリアンペア").replace(/(\d)\s*kW/g,"$1キロワット").replace(/(\d)\s*W/g,"$1ワット").replace(/(\d)\s*V/g,"$1ボルト").replace(/(\d)\s*A/g,"$1アンペア").replace(/(\d)\s*J/g,"$1ジュール").replace(/(\d)\s*Ω/g,"$1オーム").replace(/(\d)\s*℃/g,"$1度");
