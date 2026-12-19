@@ -823,7 +823,7 @@ function renderTabs(){
   $("#units").innerHTML=`<div class="erarow" role="tablist" aria-label="講">${UNITS.map((u,i)=>`<button role="tab" aria-selected="${i==st.u}" data-u="${i}" title="第${u.no}講 ${esc(u.title)}"><b>${u.no}</b>${esc(u.short||u.title)}</button>`).join("")}</div>`;
   const u=UNITS[st.u];
   $("#modes").innerHTML=MODES.filter(([k])=>k!=="calc"||(u.calc&&u.calc.length)).map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("")+
-   `<a class="ext" href="denki${u.no}_practice.html">📝 練習問題</a><a class="ext" href="denki${u.no}_check.html">📋 確認問題</a>`;
+   `<a class="ext" href="denki${u.no}_practice.html">📝 練習問題</a><a class="ext" href="denki${u.no}_check.html">📋 確認問題</a><a class="ext" href="print/denki_u${u.no}.pdf" target="_blank" rel="noopener">🖨 プリント(PDF)</a>`;
 }
 const head=u=>`<h2>第${u.no}講　${esc(u.title)}</h2><p class="meta">${esc(u.era)}／${esc(u.page)}</p>`;
 
