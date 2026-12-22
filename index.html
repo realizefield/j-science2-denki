@@ -183,6 +183,12 @@ td .sym{margin:2px 0}
 
 .qfig{margin:.4rem 0 .8rem}.qfig svg{max-width:100%;height:auto;max-height:220px;display:block}
 
+.curw{margin:12px 0;padding:14px;border:2px solid var(--blue);border-radius:16px;background:var(--bluebg)}
+.curh{font-weight:900;color:var(--blue);margin-bottom:6px}.curh small{font-weight:400;color:var(--sub);font-size:.8rem}
+.curc label{display:block;font-weight:700;margin:8px 0}.curc input{width:100%;accent-color:var(--blue)}
+.curbar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0;font-weight:900;color:#fff;font-size:.85rem}.curbar span{display:grid;place-items:center;transition:width .2s}
+.curans{font-size:1.05rem;font-weight:700;padding:8px 10px;background:#fff;border-radius:10px;margin-bottom:8px}.curans .cr{color:#d6273a}.curans .cb{color:#1c5fb0}.curnote{font-size:.82rem;font-weight:400;color:var(--sub);margin-top:4px}
+
 </style></head><body>
 <header><div class="in"><h1>中学理科　電気</h1><p class="lead">江原予備校 GAMBA／電流とそのはたらき ｜ <a class="txtlink" href="print/denki_text_all.pdf" target="_blank" rel="noopener">印刷用テキスト（PDF）</a></p><nav class="units" id="units" aria-label="講の選択"></nav></div></header>
 <div class="wrap"><div class="modes" id="modes" role="tablist"></div><main id="view"></main></div>
@@ -229,6 +235,9 @@ function ckt(o){
   if(o.bat)w.push(`<text x="${xm-2}" y="${yb+38}" text-anchor="middle" font-size="17" font-weight="700">${esc(o.bat)}</text>`);
   if(o.batn)w.push(`<text class="nm" x="${xm+26}" y="${yb+38}" font-size="16">${esc(o.batn)}</text>`);
   if(o.cur)w.push(`<path d="M${xl+4} ${top-5}L${xl+18} ${top}L${xl+4} ${top+5}Z" fill="currentColor"/><text x="${xl-4}" y="${top-12}" font-size="16" font-weight="900">${esc(o.cur)}</text>`);
+  const arr=(x,y,t,dir)=>`<path d="M${x} ${y-5}L${x+(dir||1)*14} ${y}L${x} ${y+5}Z" fill="currentColor"/><text x="${x+(dir||1)*7}" y="${y-10}" text-anchor="middle" font-size="16" font-weight="900" fill="var(--red)">${esc(t)}</text>`;
+  if(o.sl){const cs=ser.map((p,i)=>nb?xl+56+i*SP:xl+((xr-xl)/ser.length)*(i+.5));const xsP=[xl+8].concat(cs.slice(0,-1).map((c,i)=>(c+cs[i+1])/2-7),[cs[cs.length-1]+SP*0.55-7]);o.sl.forEach((t,i)=>{if(xsP[i]!=null&&t)w.push(arr(xsP[i],top,t))})}
+  if(o.bl&&nb){o.bl.forEach((t,k)=>{if(t)w.push(arr(xs+8,top+k*gap,t))})}
   if(o.parv&&nb)w.push(`<text x="${(xs+xe)/2}" y="${top-40}" text-anchor="middle" font-size="16" font-weight="900" fill="var(--blue)">${esc(o.parv)}</text>`);
   (o.marks||[]).forEach(m=>{const pos={split:[xs-6,top-12],join:[xe+8,top-12],rail:[xr+8,top+(nb>1?30:18)]}[m.at]||[xr,top];w.push(`<text class="nm" x="${pos[0]}" y="${pos[1]}" font-size="17">${esc(m.t)}</text>`)});
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.alt||"回路図")}">${w.join("")}${pt.join("")}</svg>`;
@@ -412,7 +421,7 @@ function sayText(x){
   x=x.replace(/(\d)\s*kWh/g,"$1キロワットアワー").replace(/(\d)\s*Wh/g,"$1ワットアワー").replace(/(\d)\s*mA/g,"$1ミリアンペア").replace(/(\d)\s*kW/g,"$1キロワット").replace(/(\d)\s*W/g,"$1ワット").replace(/(\d)\s*V/g,"$1ボルト").replace(/(\d)\s*A/g,"$1アンペア").replace(/(\d)\s*J/g,"$1ジュール").replace(/(\d)\s*Ω/g,"$1オーム").replace(/(\d)\s*℃/g,"$1度");
   x=x.replace(/Ω/g,"オーム").replace(/℃/g,"度").replace(/mA/g,"ミリアンペア").replace(/kWh/g,"キロワットアワー").replace(/Wh/g,"ワットアワー");
   x=x.replace(/\bV\b/g,"ブイ").replace(/\bA\b/g,"エー").replace(/\bW\b/g,"ダブリュー").replace(/\bR\b/g,"アール").replace(/\bI\b/g,"アイ").replace(/\bE\b/g,"イー");
-  x=x.replace(/→/g,"、").replace(/＝/g,"は、").replace(/×/g,"かける").replace(/÷/g,"わる").replace(/＋/g,"たす").replace(/[−]/g,"ひく").replace(/[「」『』（）()【】]/g," ").replace(/〔|〕/g," ");
+  x=x.replace(/(アイ(?:いち|に|さん|よん)|アール(?:いち|に|さん))\s*＝/g,"$1 イコール ").replace(/(イコール\s*(?:アイ(?:いち|に|さん|よん)|アール(?:いち|に|さん)))\s*＝/g,"$1 イコール ").replace(/→/g,"、").replace(/＝/g,"は、").replace(/×/g,"かける").replace(/÷/g,"わる").replace(/＋/g,"たす").replace(/[−]/g,"ひく").replace(/[「」『』（）()【】]/g," ").replace(/〔|〕/g," ");
   return x.replace(/\s+/g," ").trim();
 }
 function sentences(s){
@@ -549,7 +558,8 @@ UNITS.push({no:3,title:"電流と電圧の性質",short:"電流・電圧",page:"
    p:["直列回路を流れる電流は、どの点でも等しくなります。（I₁＝I₂＝I₃）",
       "並列回路では、分かれたあとの電流の和が、分かれる前の電流や、合流したあとの電流に等しくなります。（I₁＝I₂＋I₃）",
       "電流は＋極から−極に向かって流れると決められています。ところが、電流のもとである[[電子]]は−の電気をもつので、反対に−極から＋極へ動きます。"],
-   figs:[{cap:"直列：電流はどこも同じ",svg:Figs.ckt({ser:["A:2Ω","B:3Ω"],cur:"I₁",marks:[],bat:""})},{cap:"並列：分かれた電流の和＝全体の電流",svg:Figs.ckt({par:[["A:2Ω"],["B:3Ω"]],cur:"",bat:"",marks:[{at:"rail",t:"I₁"}]})}],
+   figs:[{cap:"直列：電流はどこも同じ",svg:Figs.ckt({ser:["A:2Ω","B:3Ω"],sl:["I₁","I₂","I₃"],bat:""})},{cap:"並列：I₂＋I₃＝I₁（分かれた電流の和＝全体の電流）",svg:Figs.ckt({par:[["A:2Ω"],["B:3Ω"]],cur:"I₁",bl:["I₂","I₃"],bat:"",marks:[{at:"join",t:"I₁"}]})}],
+   html:'<div data-cur="1"></div>',
    point:"直列は「電流が同じ」、並列は「電流を足す」。電圧は、この反対になります。",
    exam:"並列の電流：分かれる前300mA、一方が120mAなら、もう一方は300−120＝180mA。"},
   {h:"② 電圧の性質 ― 電圧を「横幅」で考える",
@@ -977,8 +987,32 @@ function render(){
   $("#fabSheet").classList.toggle("hide",st.m!=="flow");
   $("#fabSheet").textContent=st.sheet?"赤シート OFF":"赤シート ON";
   document.querySelectorAll("[data-tri='1']").forEach(e=>e.outerHTML=triWidget(""));
+  document.querySelectorAll("div[data-cur='1']").forEach(e=>e.outerHTML=curWidget());
   history.replaceState(null,"","#u"+u.no+"-"+st.m);
 }
+
+/* 電流の合流・分流 インタラクティブ */
+const CUR={t:300,a:120,run:true};
+function curDots(n,path,col){let s="";for(let i=0;i<n;i++)s+=`<circle r="5" fill="${col}"><animateMotion dur="5s" begin="${(-i*5/n).toFixed(2)}s" repeatCount="indefinite" path="${path}"/></circle>`;return s}
+function curWidget(){
+  const t=CUR.t,a=Math.min(CUR.a,t-50),b=t-a;
+  const common="M137,196 L30,196 L30,58 L80,58",tail="L194,58 L244,58 L244,196 L149,196";
+  const pA=`${common} L194,58 L244,58 L244,196 L149,196`;
+  const pB=`${common} L80,122 L194,122 L194,58 L244,58 L244,196 L149,196`;
+  const n=x=>Math.max(1,Math.round(x/50));
+  const base=Figs.ckt({par:[["A:2Ω"],["B:3Ω"]],cur:"I₁",bl:["I₂","I₃"],bat:"",marks:[{at:"join",t:"I₁"}]});
+  const dots=CUR.run?curDots(n(a),pA,"#d6273a")+curDots(n(b),pB,"#1c5fb0"):"";
+  const svg=base.replace("</svg>",`<g class="cd">${dots}</g></svg>`);
+  const w=v=>Math.round(v/t*100);
+  return `<div class="curw"><div class="curh">🔌 いじって確かめよう　<small>つまみを動かすと、電流の大きさと流れる点の数が変わります</small></div>
+  <div class="fig">${svg}</div>
+  <div class="curc"><label>全体の電流 I₁　<b>${t}mA</b><input type="range" min="100" max="500" step="50" value="${t}" data-cur="t"></label>
+  <label>枝Aの電流 I₂　<b>${a}mA</b><input type="range" min="50" max="${t-50}" step="50" value="${a}" data-cur="a"></label></div>
+  <div class="curbar"><span style="width:${w(a)}%;background:#d6273a">I₂ ${a}</span><span style="width:${w(b)}%;background:#1c5fb0">I₃ ${b}</span></div>
+  <div class="curans"><span class="cr">I₂</span> ${a}mA ＋ <span class="cb">I₃</span> ${b}mA ＝ <b>I₁ ${t}mA</b>
+  <div class="curnote">分かれたあとの電流（I₂とI₃）を足すと、分かれる前の電流 I₁ になります。</div></div>
+  <button class="btn" data-act="curtoggle">${CUR.run?"⏸ 流れを止める":"▶ 流れを動かす"}</button></div>`}
+function curRefresh(el){const w=el.closest(".curw")||el;w.outerHTML=curWidget()}
 function go(u,m){st.u=u;st.m=m;qz=null;render();window.scrollTo(0,0)}
 
 document.addEventListener("click",e=>{
@@ -986,6 +1020,7 @@ document.addEventListener("click",e=>{
   let b;
   if(b=c("[data-u]")){go(+b.dataset.u,st.m==="calc"&&!(UNITS[+b.dataset.u].calc||[]).length?"flow":st.m);return}
   if(b=c("[data-m]")){go(st.u,b.dataset.m);return}
+  if(b=c("[data-act='curtoggle']")){CUR.run=!CUR.run;curRefresh(b);return}
   if(b=c("[data-hide]")){setTri(b.closest(".triw"),b.dataset.hide);return}
   if(b=c(".tri text[data-l]")){setTri(c(".triw"),b.dataset.l);return}
   if(b=c(".rs,.gl")){const k=b.dataset.k;if(document.body.classList.contains("sheet")&&b.classList.contains("rs")&&!b.classList.contains("open")){b.classList.add("open");return}if(c("#vosub"))return;popTerm(k);return}
@@ -1018,5 +1053,7 @@ document.addEventListener("keydown",e=>{
 $("#fabSheet").addEventListener("click",()=>{st.sheet=!st.sheet;if(!st.sheet)document.querySelectorAll(".rs.open").forEach(x=>x.classList.remove("open"));render()});
 $("#fabOhm").addEventListener("click",openOhm);
 render();
+
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("input[data-cur]")){const k=t.dataset.cur;CUR[k]=+t.value;if(k==="t"&&CUR.a>=CUR.t)CUR.a=CUR.t-50;curRefresh(t)}});
 
 </script></body></html>
