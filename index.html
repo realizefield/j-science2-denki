@@ -140,7 +140,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 sub{font-size:.72em}
 /* 横幅モデル */
 .wide{background:var(--bluebg);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15.5px;line-height:1.8}
-.wide::before{content:"📏 電圧を「横幅」にたとえると";display:block;font-weight:900;color:var(--blue);font-size:13px}
+.wide::before{content:var(--wl,"📏 電圧を「横幅」にたとえると");display:block;font-weight:900;color:var(--blue);font-size:13px}
 /* 段階解法 */
 .prob{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px}
 .prob.done{border-color:var(--green)}
@@ -188,6 +188,22 @@ td .sym{margin:2px 0}
 .curc label{display:block;font-weight:700;margin:8px 0}.curc input{width:100%;accent-color:var(--blue)}
 .curbar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:8px 0;font-weight:900;color:#fff;font-size:.85rem}.curbar span{display:grid;place-items:center;transition:width .2s}
 .curans{font-size:1.05rem;font-weight:700;padding:8px 10px;background:#fff;border-radius:10px;margin-bottom:8px}.curans .cr{color:#d6273a}.curans .cb{color:#1c5fb0}.curnote{font-size:.82rem;font-weight:400;color:var(--sub);margin-top:4px}
+
+.wb{margin:14px 0;padding:14px;border:2px dashed var(--gold,#b07a12);border-radius:16px;background:#fffaf0}
+.wbh{font-weight:900;color:var(--gold,#b07a12);margin-bottom:6px}.wbq{font-weight:700;margin:8px 0}
+.wbrows{display:grid;gap:8px;margin:8px 0}.wbr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wbn{font-weight:900;color:var(--red);font-size:1.15rem;min-width:1.6em}
+.wbs{min-width:9em;min-height:44px;padding:6px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;font-weight:900;cursor:pointer}
+.wbs.ok{border-color:#2f7d5b;background:#e8f4ee;color:#2f7d5b}.wbs.ng{border-color:var(--red);background:var(--redbg,#fde9ea);color:var(--red)}
+.wbbank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:10px;background:#fff;border-radius:12px}
+.wbc{min-height:44px;padding:6px 14px;border:2px solid var(--blue);border-radius:22px;background:var(--bluebg);color:var(--blue);font:inherit;font-weight:900;cursor:pointer}
+.wbc.sel{background:var(--blue);color:#fff}.wbc:disabled{opacity:.3;cursor:default}
+.wbres{font-weight:900;margin:8px 0}.wbnote{background:#fff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:.92rem}
+.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+.bulbw{margin:12px 0;padding:12px;border:2px dashed var(--gold,#b07a12);border-radius:16px;background:#fffaf0}
+.bulbh{font-weight:900;color:var(--gold,#b07a12);margin-bottom:6px}.bulbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.bulbs figure{margin:0;background:#fff;border-radius:12px;padding:6px}.bulbs figcaption{font-weight:900;font-size:.9rem}.bulbs svg{width:100%;height:auto;display:block}
+.bulbn{margin:8px 0;font-size:.95rem;line-height:1.7}
 
 </style></head><body>
 <header><div class="in"><h1>中学理科　電気</h1><p class="lead">江原予備校 GAMBA／電流とそのはたらき ｜ <a class="txtlink" href="print/denki_text_all.pdf" target="_blank" rel="noopener">印刷用テキスト（PDF）</a></p><nav class="units" id="units" aria-label="講の選択"></nav></div></header>
@@ -252,9 +268,10 @@ function wfig(o){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="電圧の横幅モデル">${s}</svg>`;
 }
 /* VAΩの図。hide:"V"|"A"|"Ω"|null */
-function tri(hide){
-  const t=(ch,x,y,c)=>`<text class="${c}${hide===ch?" hid":""}" data-l="${ch}" x="${x}" y="${y}">${hide===ch?"？":ch}</text>`;
-  return `<svg class="tri" viewBox="0 0 200 200" role="img" aria-label="V・A・Ωの図"><circle cx="100" cy="100" r="92"/><line x1="12" y1="104" x2="188" y2="104"/><line x1="100" y1="104" x2="100" y2="192"/>${t("V",100,78,"Vc")}${t("A",58,158,"Ac")}${t("Ω",142,158,"Oc")}</svg>`;
+function tri(hide,T){
+  const L=(T&&T.L)||["V","A","Ω"],nm=(T&&T.name)||"V・A・Ωの図",fs=L[0].length>1?24:34;
+  const t=(ch,x,y,c)=>`<text class="${c}${hide===ch?" hid":""}" data-l="${ch}" x="${x}" y="${y}" style="font-size:${fs}px">${hide===ch?"？":ch}</text>`;
+  return `<svg class="tri" viewBox="0 0 200 200" role="img" aria-label="${nm}"><circle cx="100" cy="100" r="92"/><line x1="12" y1="104" x2="188" y2="104"/><line x1="100" y1="104" x2="100" y2="192"/>${t(L[0],100,78,"Vc")}${t(L[1],58,158,"Ac")}${t(L[2],142,158,"Oc")}</svg>`;
 }
 /* 電圧―電流グラフ o={lines:[{n:"ア",R:10,pt:[2]}],vmax:6,imax:0.6} */
 function graph(o){
@@ -428,7 +445,7 @@ function sentences(s){
   const out=[];
   const push=(txt,label)=>{(txt.match(/[^。！？]+[。！？]?/g)||[]).forEach((x,i)=>{if(x.trim())out.push({t:x.trim(),label:i===0?label:""})})};
   s.p.forEach(p=>push(p,""));
-  if(s.wide)push(s.wide,"横幅でイメージ");
+  if(s.wide)push(s.wide,typeof COURSE!=="undefined"&&COURSE.wideLabel?COURSE.wideLabel:"横幅でイメージ");
   if(s.point)push(s.point,"つながりポイント");
   if(s.exam)push(s.exam,"テストに出る");
   return out;
@@ -442,6 +459,9 @@ const TERMS={
  "抵抗":{r:"ていこう",c:"語句",d:"電流の流れにくさ。単位はオーム（Ω）。大きいほど電流が流れにくい。",rel:["オーム"]},
  "導体":{r:"どうたい",c:"語句",d:"金属のように、電流が流れるもの。",rel:["不導体"]},
  "不導体":{r:"ふどうたい",c:"語句",d:"ガラス・プラスチック・ゴムのように、電流が流れない（流れにくい）もの。絶縁体ともいう。",rel:["導体"]},
+ "道すじ":{r:"みちすじ",c:"語句",d:"電流が通るルート。道すじが1本につながっていれば直列、途中で分かれていれば並列。どこか1か所でも切れると、その道すじには電流が流れない。"},
+ "豆電球":{r:"まめでんきゅう",c:"語句",d:"電流が流れると光る、小さな電球。図では丸の中に×をかく。ゆるめると、その場所で道すじが切れる。"},
+ "点灯":{r:"てんとう",c:"語句",d:"電球に明かりがつくこと。電流が流れているあいだは点灯し、道すじが切れると消える。"},
  "直列回路":{r:"ちょくれつかいろ",c:"語句",d:"電流の道すじが1本につながっている回路。1つ外すと、全部消える。",tip:"直列＝電流は同じ、電圧（横幅）は足す。",rel:["並列回路"]},
  "並列回路":{r:"へいれつかいろ",c:"語句",d:"電流の道すじが途中で2本以上に分かれている回路。1つ外しても、ほかは点灯したまま。",tip:"並列＝電圧（横幅）は同じ、電流は足す。",rel:["直列回路"]},
  "電気用図記号":{r:"でんきようずきごう",c:"語句",d:"回路を表すための、決まった記号。電池・豆電球・スイッチ・抵抗・電流計・電圧計などがある。",rel:["回路図"]},
@@ -491,9 +511,10 @@ UNITS.push({no:1,title:"回路と電気記号",short:"回路・記号",page:"電
    point:"電流の向きは「＋極 → −極」。電子の動く向きは反対（−極 → ＋極）です。（→ 第3講）",
    exam:"ガラス・ゴム・プラスチック＝不導体。銅・鉄・アルミニウムなどの金属＝導体。"},
   {h:"② 直列回路と並列回路",
-   p:["電流の道すじが1本につながっている回路を[[直列回路]]、途中で2本に分かれている回路を[[並列回路]]といいます。",
-      "直列回路では、豆電球を1つゆるめると道すじが切れるので、もう1つも消えます。並列回路では、1つゆるめても、もう1本の道すじに電流が流れ続けるので、もう1つは点灯したままです。"],
+   p:["電流の[[道すじ]]が1本につながっている回路を[[直列回路]]、途中で2本に分かれている回路を[[並列回路]]といいます。",
+      "直列回路では、[[豆電球]]を1つゆるめると道すじが切れるので、もう1つも消えます。並列回路では、1つゆるめても、もう1本の道すじに電流が流れ続けるので、もう1つは[[点灯]]したままです。"],
    figs:[{cap:"直列回路（道すじが1本）",svg:Figs.ckt({ser:[{k:"L",n:"A"},{k:"L",n:"B"}],bat:""})},{cap:"並列回路（道すじが2本）",svg:Figs.ckt({par:[[{k:"L",n:"A"}],[{k:"L",n:"B"}]],bat:""})}],
+   html:'<div data-bulb="1"></div>',
    point:"直列は「1本道」、並列は「2本以上に分かれる道」。電圧（横幅）や電流の決まりは、第3講でくわしく。",
    exam:"直列：1つはずすと全部消える。並列：1つはずしても、ほかは点灯したまま（明るさも変わらない）。"},
   {h:"③ 電気用図記号と回路図",
@@ -810,6 +831,10 @@ UNITS.push({no:7,title:"合成抵抗",short:"合成抵抗",page:"抵抗のまと
 
 /* ===== 画面のしくみ ===== */
 const $=s=>document.querySelector(s);
+const C=(typeof COURSE!=="undefined")?COURSE:{prefix:"jdenki:",title:"中学理科 電気",vp:"e",ohm:true,fab:"⚡ オームの法則",secTri:true,
+  tri:{L:["V","A","Ω"],F:{V:"V ＝ A × Ω　（かけ算）",A:"A ＝ V ÷ Ω　（わり算）","Ω":"Ω ＝ V ÷ A　（わり算）"},name:"V・A・Ωの図"},
+  ext:u=>[[`denki${u.no}_practice.html`,"📝 練習問題"],[`denki${u.no}_check.html`,"📋 確認問題"],[`print/denki_u${u.no}.pdf`,"🖨 プリント(PDF)",1]],
+  pdf:u=>`print/denki_u${u.no}.pdf`};
 const esc=Figs.esc;
 const ruby=s=>s.replace(/\{([^:{}]+):([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
 function fmt(s){
@@ -818,7 +843,7 @@ function fmt(s){
   s=s.replace(/\(\((.+?)\)\)/g,(m,x)=>{const [t,k]=x.split("=");return `<span class="gl" data-k="${esc(k||stripF(t))}" tabindex="0">${ruby(t)}</span>`});
   return ruby(s);
 }
-const store={get(k,d){try{const v=localStorage.getItem("jdenki:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("jdenki:"+k,JSON.stringify(v));return true}catch(e){return false}}};
+const store={get(k,d){try{const v=localStorage.getItem(C.prefix+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(C.prefix+k,JSON.stringify(v));return true}catch(e){return false}}};
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1600)}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ansOf=q=>q.c[0];
@@ -833,21 +858,21 @@ function renderTabs(){
   $("#units").innerHTML=`<div class="erarow" role="tablist" aria-label="講">${UNITS.map((u,i)=>`<button role="tab" aria-selected="${i==st.u}" data-u="${i}" title="第${u.no}講 ${esc(u.title)}"><b>${u.no}</b>${esc(u.short||u.title)}</button>`).join("")}</div>`;
   const u=UNITS[st.u];
   $("#modes").innerHTML=MODES.filter(([k])=>k!=="calc"||(u.calc&&u.calc.length)).map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("")+
-   `<a class="ext" href="denki${u.no}_practice.html">📝 練習問題</a><a class="ext" href="denki${u.no}_check.html">📋 確認問題</a><a class="ext" href="print/denki_u${u.no}.pdf" target="_blank" rel="noopener">🖨 プリント(PDF)</a>`;
+   C.ext(u).map(x=>`<a class="ext" href="${x[0]}"${x[2]?` target="_blank" rel="noopener"`:""}>${x[1]}</a>`).join("");
 }
 const head=u=>`<h2>第${u.no}講　${esc(u.title)}</h2><p class="meta">${esc(u.era)}／${esc(u.page)}</p>`;
 
 /* ----- V・A・Ωの図 ----- */
-const TRIF={V:"V ＝ A × Ω　（かけ算）",A:"A ＝ V ÷ Ω　（わり算）","Ω":"Ω ＝ V ÷ A　（わり算）"};
+const TRIF=C.tri.F;
 function triWidget(h){
-  return `<div class="triw" data-h="${h||""}">${Figs.tri(h||null)}<div class="triform">${h?TRIF[h]:"求めたいものをタップしてかくそう"}</div>`+
-  `<div class="trib">${["V","A","Ω"].map(l=>`<button data-hide="${l}" class="${h===l?"on":""}">${l}をかくす</button>`).join("")}<button data-hide="">もどす</button></div></div>`;
+  return `<div class="triw" data-h="${h||""}">${Figs.tri(h||null,C.tri)}<div class="triform">${h?TRIF[h]:"求めたいものをタップしてかくそう"}</div>`+
+  `<div class="trib">${C.tri.L.map(l=>`<button data-hide="${l}" class="${h===l?"on":""}">${l}をかくす</button>`).join("")}<button data-hide="">もどす</button></div></div>`;
 }
 function setTri(box,l){const nl=box.dataset.h===l?"":l;box.outerHTML=triWidget(nl)}
 function openOhm(){
-  $("#popBox").innerHTML=`<span class="chip 法則">法則</span><h4>オームの法則</h4><p class="rd">V・A・Ωの図：求めたいものをタップしてかくす</p>${triWidget("")}
-   <div class="dl"><b>使い方</b><p>V＝電圧〔ボルト〕、A＝電流〔アンペア〕、Ω＝抵抗〔オーム〕。上のVは「÷」の相手、下のAとΩは「×」でつながっています。（教科書の E・I・R は、V・A・Ω のことです）</p></div>
-   <div class="more">電流が「mA」のときは、先に1000で割って「A」に直してから使います。</div>
+  $("#popBox").innerHTML=`<span class="chip 法則">法則</span><h4>${C.pop?C.pop.title:"オームの法則"}</h4><p class="rd">${C.tri.name}：求めたいものをタップしてかくす</p>${triWidget("")}
+   <div class="dl"><b>使い方</b><p>${C.pop?C.pop.use:"V＝電圧〔ボルト〕、A＝電流〔アンペア〕、Ω＝抵抗〔オーム〕。上のVは「÷」の相手、下のAとΩは「×」でつながっています。（教科書の E・I・R は、V・A・Ω のことです）"}</p></div>
+   <div class="more">${C.pop?C.pop.more:"電流が「mA」のときは、先に1000で割って「A」に直してから使います。"}</div>
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn fill" data-act="close">とじる</button></div>`;
   $("#pop").classList.add("on");
 }
@@ -864,10 +889,53 @@ function flow(u){
   return head(u)+`<div class="catch">${esc(u.catch)}</div>`+
   `<section class="illus"><div class="steps">${u.flowSteps.map(s=>`<div><span>${esc(s)}</span></div>`).join("")}</div></section>`+
   `<p class="howto">赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。語句をタップすると説明が出ます。🔊で、めたんの音声解説が聞けます。</p>`+
-  u.secs.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${s.wide?`<div class="wide">${fmt(s.wide)}</div>`:""}${figs(s)}${s.tbl||""}${s.html||""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn ohm" data-act="ohm">⚡ オームの法則</button><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,si).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${"①②③④⑤"[si]} のミニテスト</button>`:""}</div></section>`).join("")+
+  u.secs.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${s.wide?`<div class="wide">${fmt(s.wide)}</div>`:""}${figs(s)}${s.tbl||""}${s.html||""}${wbHtml(s,u,si)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns">${C.secTri?`<button class="btn ohm" data-act="ohm">${C.fab}</button>`:""}<button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,si).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${"①②③④⑤"[si]} のミニテスト</button>`:""}</div></section>`).join("")+
   `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">ミニテスト（5問）</button>${u.calc&&u.calc.length?`<button class="btn fill" data-m="calc">✏️ 計算トレーニングへ</button>`:""}</div>`+
-  `<p class="howto" style="text-align:center">この講の印刷用プリント：<a href="print/denki_u${u.no}.pdf" target="_blank" rel="noopener">PDF（A4表裏）</a></p>`;
+  (C.pdf(u)?`<p class="howto" style="text-align:center">この講の印刷用プリント：<a href="${C.pdf(u)}" target="_blank" rel="noopener">PDF（A4表裏）</a></p>`:"");
 }
+
+
+/* ----- 語群から選んで当てはめる問題（図の①②③に語句を入れる） ----- */
+function wbHtml(s,u,si){
+  if(!s.wb||!s.wb.length)return "";
+  return s.wb.map((w,k)=>{
+    const bank=shuffle(w.bank||w.blanks.map(b=>b.a));
+    return `<div class="wb" data-wb="${u.no}-${si}-${k}"><div class="wbh">🧩 図を見て、語群から選んで当てはめよう</div>${w.fig?`<figure class="fig"><div class="scroll">${w.fig}</div></figure>`:""}
+    <p class="wbq">${fmt(w.q)}</p>
+    <div class="wbrows">${w.blanks.map((b,i)=>`<div class="wbr"><span class="wbn">${esc(b.m)}</span><button class="wbs" data-i="${i}" data-a="${esc(b.a)}">　</button>${b.s?`<span class="wbsfx">${fmt(b.s)}</span>`:""}</div>`).join("")}</div>
+    <div class="wbbank">${bank.map(t=>`<button class="wbc" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <div class="row"><button class="btn fill" data-act="wbcheck">✓ 判定</button><button class="btn" data-act="wbreset">↻ やりなおし</button></div>
+    <div class="wbres"></div>${w.note?`<div class="wbnote" hidden>${fmt(w.note)}</div>`:""}</div>`}).join("")}
+function wbPick(box,chip){box.querySelectorAll(".wbc.sel").forEach(x=>x.classList.remove("sel"));if(!chip.disabled)chip.classList.add("sel")}
+function wbPut(box,slot){
+  if(slot.dataset.v){const c=[...box.querySelectorAll(".wbc")].find(x=>x.dataset.t===slot.dataset.v&&x.disabled);if(c)c.disabled=false;slot.dataset.v="";slot.textContent="　";slot.classList.remove("ok","ng");return}
+  const c=box.querySelector(".wbc.sel");if(!c){toast("先に、下の語群から語句をタップしてね");return}
+  slot.dataset.v=c.dataset.t;slot.textContent=c.dataset.t;c.disabled=true;c.classList.remove("sel")}
+function wbCheck(box){
+  let ok=0;const slots=[...box.querySelectorAll(".wbs")];
+  slots.forEach(s=>{const g=s.dataset.v===s.dataset.a;s.classList.toggle("ok",g);s.classList.toggle("ng",!g);if(g)ok++});
+  const r=box.querySelector(".wbres");r.innerHTML=ok===slots.length?"🎉 すべて正解！":`${ok} / ${slots.length} 正解。まちがいは赤くなっています。タップして入れかえてみよう。`;
+  if(ok===slots.length){const n=box.querySelector(".wbnote");if(n)n.hidden=false;burst(box)}}
+function wbReset(box){box.querySelectorAll(".wbs").forEach(s=>{s.dataset.v="";s.textContent="　";s.classList.remove("ok","ng")});box.querySelectorAll(".wbc").forEach(c=>{c.disabled=false;c.classList.remove("sel")});box.querySelector(".wbres").textContent="";const n=box.querySelector(".wbnote");if(n)n.hidden=true}
+
+
+/* ----- 豆電球をゆるめて試す（直列・並列） ----- */
+const BLB={s:[0,0],p:[0,0]};
+function bulbSvg(kind){
+  const L=BLB[kind[0]],on=(i)=>kind==="ser"?(!L[0]&&!L[1]):!L[i];
+  const bulb=(x,y,i,n)=>{const lit=on(i);return `<g data-bulb="${kind}${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="${lit?"#ffe45c":"#e6e3da"}" stroke="#222" stroke-width="3"/>${lit?`<g stroke="#f0a800" stroke-width="3">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${x+26*Math.cos(r)}" y1="${y+26*Math.sin(r)}" x2="${x+34*Math.cos(r)}" y2="${y+34*Math.sin(r)}"/>`}).join("")}</g>`:""}<path d="M${x-14} ${y-14}L${x+14} ${y+14}M${x+14} ${y-14}L${x-14} ${y+14}" stroke="#222" stroke-width="3"/><text x="${x}" y="${y-30}" text-anchor="middle" font-size="${L[i]?17:22}" font-weight="900" fill="#d6273a">${L[i]?n+"（ゆるめた）":n}</text></g>`};
+  const bat=(x,y)=>`<line x1="${x-8}" y1="${y-14}" x2="${x-8}" y2="${y+14}" stroke="#222" stroke-width="3"/><line x1="${x+8}" y1="${y-8}" x2="${x+8}" y2="${y+8}" stroke="#222" stroke-width="6"/>`;
+  const W="fill=\"none\" stroke=\"#222\" stroke-width=\"3\"";
+  if(kind==="ser")return `<svg viewBox="0 -10 380 160" role="img" aria-label="直列回路"><path d="M60 50H150M190 50H230M270 50H340V120H200M170 120H60Z" ${W}/>${L[0]||L[1]?`<text x="210" y="2" text-anchor="middle" font-size="15" font-weight="900" fill="#d6273a">道すじが切れた！</text>`:""}${bulb(170,50,0,"A")}${bulb(250,50,1,"B")}${bat(185,120)}</svg>`;
+  return `<svg viewBox="0 0 380 230" role="img" aria-label="並列回路"><path d="M110 60H160M220 60H270V200H200M170 200H110V60M110 140H160M220 140H270" ${W}/><circle cx="110" cy="60" r="5"/><circle cx="270" cy="60" r="5"/><circle cx="110" cy="140" r="5"/><circle cx="270" cy="140" r="5"/>${bulb(190,60,0,"A")}${bulb(190,140,1,"B")}${bat(185,200)}</svg>`;
+}
+function bulbWidget(){
+  return `<div class="bulbw"><div class="bulbh">💡 豆電球をタップして、ゆるめてみよう</div>
+  <div class="bulbs"><figure><figcaption>直列回路</figcaption>${bulbSvg("ser")}</figure><figure><figcaption>並列回路</figcaption>${bulbSvg("par")}</figure></div>
+  <div class="bulbn">${BLB.s[0]||BLB.s[1]?"直列：1つゆるめると道すじが切れて、<b>2つとも消えます</b>。":"直列：2つとも光っています。"}<br>${BLB.p[0]||BLB.p[1]?"並列：1つゆるめても、もう1本の道すじが残るので、<b>もう1つは光ったまま</b>です。":"並列：2つとも光っています。"}</div>
+  <button class="btn" data-act="bulbreset">↻ もとにもどす</button></div>`;
+}
+function bulbRefresh(el){const w=el.closest(".bulbw");w.outerHTML=bulbWidget()}
 
 /* ----- ミニテスト ----- */
 let mt=null;
@@ -933,8 +1001,8 @@ function stepHtml(s,j){
   return `<div class="step${j?" lock":""}" data-s="${j}"><div class="sq"><b>${j+1})</b> ${esc(s.ask)}</div><div class="how" data-find="${s.find||""}">💡 ${esc(s.how||"")}${s.find?`<div class="triw-s">${triWidget(s.find)}</div>`:""}</div>${eqHtml(s.line)}<div class="sbtn"><button class="btn fill" data-act="chk">判定</button><button class="btn ghost" data-act="hint">ヒント</button><button class="btn ghost" data-act="show">答えを見る</button><span class="ansbadge">✔ できた！</span></div></div>`;
 }
 function calcView(u){
-  return head(u)+`<div class="catch">問題を、<b>1つずつ段階</b>に分けて解きます。□に数字を入れて「判定」。わからないときは「ヒント」（V・A・Ωの図も出ます）、それでもだめなら「答えを見る」。各問題の「⚡オームの法則」で、いつでもV・A・Ωの図が見られます。</div>`+
-  u.calc.map((p,i)=>`<section class="prob${done.has(u.no+"-"+i)?" done":""}" data-p="${i}"><div class="phead"><h3>問${i+1}　${esc(p.t)}</h3><button class="btn ohm" data-act="ohm">⚡ オームの法則</button></div><figure class="fig" style="margin:6px 0"><div>${p.fig||""}</div></figure><p class="given">${p.given}</p>${p.subs.map(stepHtml).join("")}<div class="pfoot">🎉 この問題はクリア！</div></section>`).join("");
+  return head(u)+`<div class="catch">問題を、<b>1つずつ段階</b>に分けて解きます。□に数字を入れて「判定」。わからないときは「ヒント」（${C.tri.name}も出ます）、それでもだめなら「答えを見る」。各問題の「${C.fab}」で、いつでも${C.tri.name}が見られます。</div>`+
+  u.calc.map((p,i)=>`<section class="prob${done.has(u.no+"-"+i)?" done":""}" data-p="${i}"><div class="phead"><h3>問${i+1}　${esc(p.t)}</h3><button class="btn ohm" data-act="ohm">${C.fab}</button></div><figure class="fig" style="margin:6px 0"><div>${p.fig||""}</div></figure><p class="given">${p.given}</p>${p.subs.map(stepHtml).join("")}<div class="pfoot">🎉 この問題はクリア！</div></section>`).join("");
 }
 function stepOk(stepEl,reveal){
   const ins=[...stepEl.querySelectorAll("input[data-a]")];let all=true;
@@ -972,7 +1040,7 @@ function voSpeak(s,i){
   const tts=()=>{
     if(SYN&&window.SpeechSynthesisUtterance){const ut=new SpeechSynthesisUtterance(txt);ut.lang="ja-JP";ut.rate=.95;ut.onend=next;ut.onerror=()=>{voStop.t=setTimeout(next,Math.max(2000,txt.length*180))};SYN.cancel();SYN.speak(ut)}
     else voStop.t=setTimeout(next,Math.max(2000,txt.length*180))};
-  const a=new Audio(`voice/e${vo.u}_${vo.si}_${i}.mp3`);voAudio=a;
+  const a=new Audio(`voice/${C.vp}${vo.u}_${vo.si}_${i}.mp3`);voAudio=a;
   a.onended=next;a.onerror=()=>{if(voAudio===a){voAudio=null;tts()}};
   const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(voAudio===a){voAudio=null;tts()}});
 }
@@ -982,11 +1050,12 @@ function render(){
   const u=UNITS[st.u];if(st.m==="calc"&&!(u.calc&&u.calc.length))st.m="flow";
   renderTabs();
   $("#view").innerHTML=st.m==="flow"?flow(u):st.m==="calc"?calcView(u):st.m==="quiz"?quizView():termsView();
-  document.title=`第${u.no}講 ${u.title}｜中学理科 電気｜江原予備校`;
+  document.title=`第${u.no}講 ${u.title}｜${C.title}｜江原予備校`;
   document.body.classList.toggle("sheet",st.sheet&&st.m==="flow");
   $("#fabSheet").classList.toggle("hide",st.m!=="flow");
   $("#fabSheet").textContent=st.sheet?"赤シート OFF":"赤シート ON";
   document.querySelectorAll("[data-tri='1']").forEach(e=>e.outerHTML=triWidget(""));
+  document.querySelectorAll("div[data-bulb='1']").forEach(e=>e.outerHTML=bulbWidget());
   document.querySelectorAll("div[data-cur='1']").forEach(e=>e.outerHTML=curWidget());
   history.replaceState(null,"","#u"+u.no+"-"+st.m);
 }
@@ -1020,7 +1089,13 @@ document.addEventListener("click",e=>{
   let b;
   if(b=c("[data-u]")){go(+b.dataset.u,st.m==="calc"&&!(UNITS[+b.dataset.u].calc||[]).length?"flow":st.m);return}
   if(b=c("[data-m]")){go(st.u,b.dataset.m);return}
+  if(b=c("[data-act='bulbreset']")){BLB.s=[0,0];BLB.p=[0,0];bulbRefresh(b);return}
+  if(b=c("[data-bulb]")){const k=b.dataset.bulb,i=+k.slice(-1),t=k.startsWith("ser")?"s":"p";BLB[t][i]=BLB[t][i]?0:1;bulbRefresh(b);return}
   if(b=c("[data-act='curtoggle']")){CUR.run=!CUR.run;curRefresh(b);return}
+  if(b=c(".wbc")){wbPick(c(".wb"),b);return}
+  if(b=c(".wbs")){wbPut(c(".wb"),b);return}
+  if(b=c("[data-act='wbcheck']")){wbCheck(c(".wb"));return}
+  if(b=c("[data-act='wbreset']")){wbReset(c(".wb"));return}
   if(b=c("[data-hide]")){setTri(b.closest(".triw"),b.dataset.hide);return}
   if(b=c(".tri text[data-l]")){setTri(c(".triw"),b.dataset.l);return}
   if(b=c(".rs,.gl")){const k=b.dataset.k;if(document.body.classList.contains("sheet")&&b.classList.contains("rs")&&!b.classList.contains("open")){b.classList.add("open");return}if(c("#vosub"))return;popTerm(k);return}
@@ -1051,7 +1126,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){$("#pop").classList.remove("on");if(vo)voClose()}
 });
 $("#fabSheet").addEventListener("click",()=>{st.sheet=!st.sheet;if(!st.sheet)document.querySelectorAll(".rs.open").forEach(x=>x.classList.remove("open"));render()});
-$("#fabOhm").addEventListener("click",openOhm);
+if($("#fabOhm")){if(!C.ohm)$("#fabOhm").style.display="none";$("#fabOhm").textContent=C.fab;$("#fabOhm").addEventListener("click",openOhm)}
 render();
 
 document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("input[data-cur]")){const k=t.dataset.cur;CUR[k]=+t.value;if(k==="t"&&CUR.a>=CUR.t)CUR.a=CUR.t-50;curRefresh(t)}});
